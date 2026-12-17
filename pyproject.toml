@@ -1,0 +1,20 @@
+[project]
+name = "student-agent-helper"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "muhammad zakaria", email = "muhammadxy478@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.1",
+    "langchain>=1.7.0",
+    "langchain-groq>=1.2.1",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.68.0",
+    "uvicorn>=0.58.0",
+]
+
+[tool.uv]
+package = false
