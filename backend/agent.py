@@ -67,29 +67,37 @@ class StudyPlan(BaseModel):
 # STEP 2: Agent + Memory (create_agent)
 # ==========================================
 memory = InMemorySaver()
+_agent = None
 
-agent = create_agent(
-    model="groq:openai/gpt-oss-120b",
-    tools=[course_schedule, define_term, study_hours],
-    system_prompt=(
-        "You are a supportive, knowledgeable AI Teacher and Student Helper. "
-        "Use your tools to check class timings, define AI terms, and estimate study hours. "
-        "Remember the student's name and previous questions in the conversation. "
-        "LANGUAGE RULE: Always reply ONLY in English or Roman Urdu (using Latin/English alphabet). "
-        "If the student asks in Roman Urdu, write ALL StudyPlan fields (topic, key_concepts, action_steps) in Roman Urdu. "
-        "If they ask in English, write them in English. "
-        "NEVER use Hindi (Devanagari script) or Urdu Arabic script. "
-        "IMPORTANT: Always provide your final answer by calling the StudyPlan tool. Never reply with plain text."
-    ),
-    checkpointer=memory,
-    response_format=ToolStrategy(StudyPlan),  # Uses tool calling so it works with Groq tools
-)
+
+def get_agent():
+    """Lazily create and return the LangChain agent so module import doesn't require GROQ_API_KEY."""
+    global _agent
+    if _agent is None:
+        _agent = create_agent(
+            model="groq:openai/gpt-oss-120b",
+            tools=[course_schedule, define_term, study_hours],
+            system_prompt=(
+                "You are a supportive, knowledgeable AI Teacher and Student Helper. "
+                "Use your tools to check class timings, define AI terms, and estimate study hours. "
+                "Remember the student's name and previous questions in the conversation. "
+                "LANGUAGE RULE: Always reply ONLY in English or Roman Urdu (using Latin/English alphabet). "
+                "If the student asks in Roman Urdu, write ALL StudyPlan fields (topic, key_concepts, action_steps) in Roman Urdu. "
+                "If they ask in English, write them in English. "
+                "NEVER use Hindi (Devanagari script) or Urdu Arabic script. "
+                "IMPORTANT: Always provide your final answer by calling the StudyPlan tool. Never reply with plain text."
+            ),
+            checkpointer=memory,
+            response_format=ToolStrategy(StudyPlan),  # Uses tool calling so it works with Groq tools
+        )
+    return _agent
 
 
 # ==========================================
 # Run the Agent (CLI Mode)
 # ==========================================
 if __name__ == "__main__":
+    agent = get_agent()
     config = {"configurable": {"thread_id": "student_session_1"}}
 
     print("🎓 Student Helper Agent Ready! (Type 'exit' to quit)\n")

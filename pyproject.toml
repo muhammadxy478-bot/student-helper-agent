@@ -12,9 +12,16 @@ dependencies = [
     "langchain>=1.7.0",
     "langchain-groq>=1.2.1",
     "python-dotenv>=1.2.4",
-    "streamlit>=1.68.0",
     "uvicorn>=0.58.0",
 ]
+
+[dependency-groups]
+dev = [
+    "streamlit>=1.68.0",
+]
+
+[tool.vercel]
+entrypoint = "backend.api:app"
 
 [tool.uv]
 package = false

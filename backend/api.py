@@ -13,7 +13,7 @@ _PROJECT_ROOT = str(Path(__file__).resolve().parent.parent)
 if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
-from backend.agent import StudyPlan, agent, memory
+from backend.agent import StudyPlan, get_agent, memory
 
 app = FastAPI(
     title="Student Helper AI Backend",
@@ -55,6 +55,17 @@ class SessionHistoryResponse(BaseModel):
     messages: list[HistoryMessage]
 
 
+@app.get("/")
+async def root() -> dict[str, str]:
+    """Root endpoint confirming the API is deployed and reachable."""
+    return {
+        "status": "ok",
+        "service": "Student Helper AI Backend",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
 @app.get("/health")
 async def health_check() -> dict[str, str]:
     """Verify the backend service is running."""
@@ -87,6 +98,7 @@ async def chat(request: ChatRequest) -> ChatResponse:
     """Send a student message to the agent and receive a structured StudyPlan response."""
     config = {"configurable": {"thread_id": request.thread_id}}
     try:
+        agent = get_agent()
         result = await asyncio.to_thread(
             agent.invoke,
             {"messages": [{"role": "user", "content": request.message}]},
@@ -119,7 +131,11 @@ async def chat(request: ChatRequest) -> ChatResponse:
 async def get_session_history(thread_id: str) -> SessionHistoryResponse:
     """Retrieve stored human and assistant messages for a given thread_id."""
     config = {"configurable": {"thread_id": thread_id}}
-    state = await asyncio.to_thread(agent.get_state, config)
+    try:
+        agent = get_agent()
+        state = await asyncio.to_thread(agent.get_state, config)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to load session history: {exc}") from exc
     raw_messages = state.values.get("messages", []) if state and state.values else []
 
     history: list[HistoryMessage] = []
