@@ -1,10 +1,10 @@
-# Student Agent Helper
+# Student Helper Agent
 
 An AI Teacher and Student Helper built with **LangChain**, **LangGraph (`InMemorySaver`)**, **Groq**, **FastAPI** (backend), and **Streamlit** (frontend).
 
 ## Project Structure
 ```text
-student agent helper/
+student-helper-agent/
 ├── backend/
 │   ├── __init__.py
 │   ├── agent.py       # LangChain agent, tools, memory, StudyPlan schema, CLI

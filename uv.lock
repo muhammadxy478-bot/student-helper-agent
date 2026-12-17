@@ -1510,7 +1510,7 @@ wheels = [
 ]
 
 [[package]]
-name = "student-agent-helper"
+name = "student-helper-agent"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
